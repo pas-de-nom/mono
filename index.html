@@ -1,0 +1,2028 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0F1012">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="MONO">
+  <title>MONO Mobile — Gestion de vie &amp; Épargne</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0A0A0A;
+      --bg-outer: #141518;
+      --surface: #141518;
+      --surface-2: #1C1E22;
+      --ink: #F8FAFC;
+      --ink-2: #E2E8F0;
+      --mute: #94A3B8;
+      --hair: #272A30;
+      --hair-strong: #3F444E;
+      --track: #202328;
+      --btn-bg: #F8FAFC;
+      --btn-ink: #0A0A0A;
+      --btn-sec-bg: #1C1E22;
+      --btn-sec-ink: #F8FAFC;
+      --blue: #60A5FA;
+      --blue-soft: rgba(96, 165, 250, 0.14);
+      --blue-border: rgba(96, 165, 250, 0.35);
+      --blue-text: #93C5FD;
+      --yellow: #FACC15;
+      --yellow-soft: rgba(250, 204, 21, 0.13);
+      --yellow-border: rgba(250, 204, 21, 0.35);
+      --yellow-text: #FDE047;
+      --hatch-alert: repeating-linear-gradient(-45deg, #FACC15, #FACC15 4px, #202328 4px, #202328 8px);
+      --radius: 10px;
+      --radius-sm: 7px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bot: env(safe-area-inset-bottom, 0px);
+    }
+
+    html[data-theme="light"] {
+      --bg: #F6F7F9;
+      --bg-outer: #E5E7EB;
+      --surface: #FFFFFF;
+      --surface-2: #F1F5F9;
+      --ink: #0F172A;
+      --ink-2: #1E293B;
+      --mute: #526071;
+      --hair: #E2E8F0;
+      --hair-strong: #CBD5E1;
+      --track: #E9EEF5;
+      --btn-bg: #0F172A;
+      --btn-ink: #FFFFFF;
+      --btn-sec-bg: #F1F5F9;
+      --btn-sec-ink: #0F172A;
+      --blue: #2563EB;
+      --blue-soft: #EFF6FF;
+      --blue-border: #BFDBFE;
+      --blue-text: #1D4ED8;
+      --yellow: #EAB308;
+      --yellow-soft: #FEFCE8;
+      --yellow-border: #FDE047;
+      --yellow-text: #854D0E;
+      --hatch-alert: repeating-linear-gradient(-45deg, #EAB308, #EAB308 4px, #FEF9C3 4px, #FEF9C3 8px);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background: var(--bg-outer);
+      color: var(--ink);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 14px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .hidden { display: none !important; }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.84); }
+      55% { transform: scale(1.16); }
+      100% { transform: scale(1); }
+    }
+    @keyframes floatXP {
+      0% { opacity: 1; transform: translate(-50%, 0) scale(0.95); }
+      70% { opacity: 1; transform: translate(-50%, -26px) scale(1.06); }
+      100% { opacity: 0; transform: translate(-50%, -40px) scale(1); }
+    }
+    @keyframes barRise {
+      from { transform: scaleY(0); }
+      to { transform: scaleY(1); }
+    }
+    @keyframes shimmer {
+      0% { background-position: -200% 0; }
+      100% { background-position: 200% 0; }
+    }
+    @keyframes levelPulse {
+      0% { box-shadow: 0 0 0 0 var(--blue-border); }
+      50% { box-shadow: 0 0 0 7px rgba(96, 165, 250, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(96, 165, 250, 0); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    /* Mobile Frame */
+    .stage {
+      min-height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+
+    .shell {
+      width: 100%;
+      max-width: 430px;
+      height: min(880px, calc(100vh - 28px));
+      background: var(--bg);
+      border: 1px solid var(--hair-strong);
+      border-radius: 18px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.28);
+    }
+
+    @media (max-width: 480px) {
+      .stage { padding: 0; display: block; }
+      .shell {
+        max-width: 100%;
+        height: 100dvh;
+        border: none;
+        border-radius: 0;
+        box-shadow: none;
+      }
+    }
+
+    /* Header */
+    .hdr {
+      padding: calc(12px + var(--safe-top)) 16px 11px;
+      border-bottom: 1px solid var(--hair);
+      background: var(--surface);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+      z-index: 10;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-title {
+      font-size: 21px;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      line-height: 1;
+    }
+    .brand-title span { color: var(--blue); }
+
+    .rank-badge {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 10.5px;
+      font-weight: 600;
+      background: var(--yellow-soft);
+      color: var(--yellow-text);
+      border: 1px solid var(--yellow-border);
+      border-radius: 999px;
+      padding: 2px 8px;
+    }
+
+    .hdr-actions { display: flex; gap: 6px; }
+
+    .icon-btn {
+      appearance: none;
+      width: 34px;
+      height: 34px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--hair);
+      background: var(--surface-2);
+      color: var(--ink-2);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+      transition: transform 0.12s, border-color 0.15s, color 0.15s;
+    }
+    .icon-btn:active { transform: scale(0.93); border-color: var(--blue-border); color: var(--blue-text); }
+
+    /* Scroll Area */
+    .scroll-area {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 16px 16px 26px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    /* Onboarding */
+    .onboard-wrap {
+      min-height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-evenly;
+      gap: 10px;
+      padding: 8px 0 18px;
+      animation: fadeSlideUp 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .onboard-sub {
+      color: var(--mute);
+      font-size: 13px;
+      margin: 0 0 16px;
+      line-height: 1.5;
+    }
+
+    .view { display: none; }
+    .view.active {
+      display: block;
+      animation: fadeSlideUp 0.25s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    /* Hero Profile Card */
+    .hero-card {
+      border: 1px solid var(--blue-border);
+      border-radius: var(--radius);
+      background: linear-gradient(180deg, var(--blue-soft) 0%, var(--surface) 65%);
+      padding: 15px;
+      margin-bottom: 12px;
+    }
+
+    .hero-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-bottom: 12px;
+    }
+
+    .hero-name {
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 210px;
+    }
+
+    .hero-sub {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      color: var(--mute);
+      margin-top: 2px;
+    }
+
+    .hero-lvl {
+      text-align: right;
+    }
+    .hero-lvl .lbl {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 10px;
+      color: var(--mute);
+      text-transform: uppercase;
+    }
+    .hero-lvl .num {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--blue-text);
+      line-height: 1;
+    }
+
+    .gauge-row { margin-bottom: 9px; }
+    .gauge-row:last-child { margin-bottom: 0; }
+    .gauge-meta {
+      display: flex;
+      justify-content: space-between;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      color: var(--ink-2);
+      margin-bottom: 4px;
+    }
+    .track {
+      height: 8px;
+      background: var(--track);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--blue);
+      transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .fill.shimmer {
+      background: linear-gradient(90deg, var(--blue) 0%, #93C5FD 50%, var(--blue) 100%);
+      background-size: 200% 100%;
+      animation: shimmer 3.2s linear infinite;
+    }
+    .fill.energy { background: var(--yellow); }
+    .fill.neutral { background: var(--ink); }
+    .fill.over { background: var(--hatch-alert); }
+
+    /* KPI 2x2 Grid (ZERO OVERFLOW) */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .kpi-card {
+      border: 1px solid var(--hair);
+      border-radius: var(--radius);
+      background: var(--surface);
+      padding: 12px;
+      min-width: 0;
+      overflow: hidden;
+      animation: fadeSlideUp 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .kpi-card:nth-child(2) { animation-delay: 0.04s; }
+    .kpi-card:nth-child(3) { animation-delay: 0.08s; }
+    .kpi-card:nth-child(4) { animation-delay: 0.12s; }
+    .kpi-card.accent-blue {
+      border-color: var(--blue-border);
+      background: linear-gradient(180deg, var(--blue-soft) 0%, var(--surface) 65%);
+    }
+    .kpi-card.accent-yellow {
+      border-color: var(--yellow-border);
+      background: linear-gradient(180deg, var(--yellow-soft) 0%, var(--surface) 65%);
+    }
+
+    .kpi-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .kpi-lbl {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 10px;
+      color: var(--mute);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .kpi-ico {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--surface-2);
+      color: var(--mute);
+    }
+    .kpi-card.accent-blue .kpi-ico { background: var(--blue-soft); color: var(--blue-text); }
+    .kpi-card.accent-yellow .kpi-ico { background: var(--yellow-soft); color: var(--yellow-text); }
+
+    .kpi-val-wrap {
+      display: flex;
+      align-items: baseline;
+      gap: 4px;
+      margin-top: 7px;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+
+    .kpi-num {
+      font-family: 'IBM Plex Mono', monospace;
+      font-variant-numeric: tabular-nums;
+      font-size: 18px;
+      font-weight: 600;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+    }
+
+    .kpi-cur {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 10.5px;
+      color: var(--mute);
+    }
+
+    .kpi-sub {
+      font-size: 11px;
+      color: var(--mute);
+      margin-top: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Section Headers */
+    .sec-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 16px 0 9px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--hair);
+    }
+    .sec-head h2 {
+      margin: 0;
+      font-size: 14.5px;
+      font-weight: 700;
+    }
+    .sec-head span {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      color: var(--mute);
+    }
+
+    /* Quests & Expenses rows */
+    .list { display: flex; flex-direction: column; gap: 8px; }
+    .row {
+      border: 1px solid var(--hair);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      padding: 10px 11px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      transition: transform 0.14s, border-color 0.15s, opacity 0.2s;
+    }
+    .row.done { opacity: 0.58; border-style: dashed; }
+
+    .chk {
+      appearance: none;
+      width: 24px;
+      height: 24px;
+      min-width: 24px;
+      border: 1.5px solid var(--hair-strong);
+      border-radius: 6px;
+      background: transparent;
+      color: #FFFFFF;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+    }
+    .row.done .chk {
+      background: var(--blue);
+      border-color: var(--blue);
+      animation: popIn 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .cat-ico {
+      width: 26px;
+      height: 26px;
+      min-width: 26px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--surface-2);
+      color: var(--mute);
+      border: 1px solid var(--hair);
+    }
+    .cat-ico.c-blue { color: var(--blue-text); background: var(--blue-soft); border-color: var(--blue-border); }
+    .cat-ico.c-yellow { color: var(--yellow-text); background: var(--yellow-soft); border-color: var(--yellow-border); }
+
+    .row-body { flex: 1; min-width: 0; }
+    .row-title {
+      font-size: 13.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .row.done .row-title { text-decoration: line-through; }
+    .row-meta {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 10.5px;
+      color: var(--mute);
+      margin-top: 2px;
+    }
+
+    .pill {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      font-weight: 600;
+      background: var(--yellow-soft);
+      color: var(--yellow-text);
+      border: 1px solid var(--yellow-border);
+      border-radius: 999px;
+      padding: 2px 7px;
+      white-space: nowrap;
+    }
+    .pill.amt {
+      background: var(--surface-2);
+      color: var(--ink);
+      border-color: var(--hair);
+    }
+
+    .del-btn {
+      appearance: none;
+      background: transparent;
+      border: none;
+      color: var(--mute);
+      font-size: 18px;
+      line-height: 1;
+      width: 26px;
+      height: 26px;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    /* Forms */
+    .form-box {
+      border: 1px solid var(--hair);
+      border-radius: var(--radius);
+      background: var(--surface);
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .form-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    label.lbl {
+      display: block;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 10px;
+      color: var(--mute);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 4px;
+    }
+    input[type="text"], input[type="number"], select {
+      width: 100%;
+      background: var(--bg);
+      color: var(--ink);
+      border: 1px solid var(--hair-strong);
+      border-radius: var(--radius-sm);
+      padding: 10px 11px;
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      outline: none;
+    }
+    input:focus, select:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 2px var(--blue-soft);
+    }
+
+    /* Buttons */
+    .btn {
+      appearance: none;
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      padding: 11px 14px;
+      font-family: 'Inter', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.12s, opacity 0.15s;
+      width: 100%;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn.blue { background: var(--blue); color: #FFFFFF; }
+    html[data-theme="dark"] .btn.blue { color: #0A0A0A; }
+    .btn.secondary { background: var(--btn-sec-bg); color: var(--btn-sec-ink); border-color: var(--hair-strong); }
+    .btn-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+
+    /* Chips */
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 8px; }
+    .chip {
+      appearance: none;
+      background: var(--surface-2);
+      color: var(--ink-2);
+      border: 1px solid var(--hair);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .chip.active {
+      background: var(--blue-soft);
+      color: var(--blue-text);
+      border-color: var(--blue-border);
+      font-weight: 600;
+    }
+
+    /* Mode Tabs */
+    .mode-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 12px; }
+    .mode-tab {
+      appearance: none;
+      background: var(--surface);
+      color: var(--ink-2);
+      border: 1px solid var(--hair);
+      border-radius: var(--radius-sm);
+      padding: 9px 6px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      cursor: pointer;
+      text-align: center;
+    }
+    .mode-tab strong { display: block; font-size: 12px; margin-bottom: 1px; }
+    .mode-tab.active {
+      background: var(--blue-soft);
+      color: var(--blue-text);
+      border-color: var(--blue-border);
+    }
+
+    /* Bottom Navigation Bar */
+    .tab-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      border-top: 1px solid var(--hair);
+      background: var(--surface);
+      padding: 6px 6px calc(6px + var(--safe-bot));
+      gap: 4px;
+      flex-shrink: 0;
+      z-index: 10;
+    }
+    .tab-btn {
+      appearance: none;
+      background: transparent;
+      border: none;
+      border-radius: var(--radius-sm);
+      color: var(--mute);
+      padding: 7px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 11px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s, transform 0.12s;
+    }
+    .tab-btn:active { transform: scale(0.94); }
+    .tab-btn.active {
+      background: var(--blue-soft);
+      color: var(--blue-text);
+      font-weight: 600;
+    }
+
+    /* Bars */
+    .bar-list { display: flex; flex-direction: column; gap: 11px; }
+    .bar-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.5px;
+      margin-bottom: 4px;
+    }
+    .bar-head span:last-child {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11.5px;
+      color: var(--mute);
+    }
+
+    .empty {
+      border: 1px dashed var(--hair-strong);
+      border-radius: var(--radius-sm);
+      padding: 18px 12px;
+      text-align: center;
+      font-size: 12.5px;
+      color: var(--mute);
+    }
+
+    .svg-bar-anim {
+      transform-box: fill-box;
+      transform-origin: bottom;
+      animation: barRise 0.52s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .level-pulse { animation: levelPulse 0.7s ease; }
+
+    .xp-burst {
+      position: fixed;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--yellow-text);
+      background: var(--yellow-soft);
+      border: 1px solid var(--yellow-border);
+      border-radius: 999px;
+      padding: 3px 9px;
+      pointer-events: none;
+      z-index: 200;
+      animation: floatXP 0.88s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .toast {
+      position: absolute;
+      top: calc(62px + var(--safe-top));
+      left: 50%;
+      transform: translateX(-50%) translateY(-10px);
+      background: var(--btn-bg);
+      color: var(--btn-ink);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11.5px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s, transform 0.18s;
+      z-index: 60;
+      white-space: nowrap;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    .modal-bg {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.68);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 80;
+    }
+    .modal-bg.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 340px;
+      background: var(--surface);
+      border: 1px solid var(--hair-strong);
+      border-radius: var(--radius);
+      padding: 18px;
+    }
+    .modal h3 { margin: 0 0 8px; font-size: 17px; }
+    .modal p { margin: 0 0 14px; color: var(--mute); font-size: 13px; line-height: 1.5; }
+    .modal-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  
+    /* === Splash Screen, Exit Screen & iOS UX === */
+    .splash-screen {
+      position: absolute;
+      inset: 0;
+      background: #0A0A0A;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      z-index: 150;
+      transition: opacity 0.48s cubic-bezier(0.22, 1, 0.36, 1), transform 0.48s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.48s;
+    }
+    .splash-screen.hide {
+      opacity: 0;
+      transform: scale(1.04);
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .splash-logo {
+      width: 82px;
+      height: 82px;
+      border-radius: 20px;
+      border: 1px solid #3F444E;
+      background: #141518;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: splashPop 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+    }
+    @keyframes splashPop {
+      0% { opacity: 0; transform: scale(0.75) translateY(8px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .splash-word {
+      font-family: 'Inter', sans-serif;
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      color: #F8FAFC;
+    }
+    .splash-word span { color: #60A5FA; }
+    .splash-bar {
+      width: 112px;
+      height: 4px;
+      border-radius: 999px;
+      background: #202328;
+      overflow: hidden;
+    }
+    .splash-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #60A5FA, #FACC15);
+      border-radius: 999px;
+      animation: splashLoad 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes splashLoad {
+      0% { width: 0%; }
+      60% { width: 72%; }
+      100% { width: 100%; }
+    }
+
+    /* Exit Screen */
+    .exit-screen {
+      position: absolute;
+      inset: 0;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      padding: 28px;
+      text-align: center;
+      z-index: 160;
+      animation: fadeSlideUp 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .exit-screen h2 { margin: 0; font-size: 20px; font-weight: 700; }
+    .exit-screen p { margin: 0; color: var(--mute); font-size: 13px; max-width: 260px; }
+
+    /* Smooth modal transition */
+    .modal-bg {
+      opacity: 0;
+      visibility: hidden;
+      display: flex !important;
+      transition: opacity 0.2s ease, visibility 0.2s ease;
+    }
+    .modal-bg.open {
+      opacity: 1;
+      visibility: visible;
+    }
+    .modal-bg .modal {
+      transform: scale(0.94) translateY(8px);
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .modal-bg.open .modal {
+      transform: scale(1) translateY(0);
+    }
+
+    /* Daily allowance card */
+    .daily-card {
+      border: 1px solid var(--yellow-border);
+      background: linear-gradient(135deg, var(--yellow-soft) 0%, var(--surface) 70%);
+      border-radius: var(--radius);
+      padding: 12px 13px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .daily-left { min-width: 0; }
+    .daily-lbl {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 10px;
+      color: var(--yellow-text);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-weight: 600;
+    }
+    .daily-val {
+      font-family: 'IBM Plex Mono', monospace;
+      font-variant-numeric: tabular-nums;
+      font-size: 19px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-top: 2px;
+    }
+    .daily-right {
+      text-align: right;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      color: var(--mute);
+      white-space: nowrap;
+    }
+
+    /* Goal card in Vault */
+    .goal-card {
+      border: 1px solid var(--blue-border);
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 12px;
+      margin-top: 12px;
+    }
+    .goal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 6px;
+      gap: 8px;
+    }
+    .goal-title {
+      font-size: 13px;
+      font-weight: 700;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .goal-pct {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--blue-text);
+      white-space: nowrap;
+    }
+
+    /* iOS install tip banner */
+    .ios-tip {
+      border: 1px solid var(--blue-border);
+      background: var(--blue-soft);
+      color: var(--blue-text);
+      border-radius: var(--radius-sm);
+      padding: 9px 11px;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .ios-tip button {
+      appearance: none;
+      background: transparent;
+      border: none;
+      color: inherit;
+      font-size: 16px;
+      cursor: pointer;
+      padding: 0 4px;
+      line-height: 1;
+    }
+
+    /* Smoother tab transitions */
+    .view.active {
+      animation: tabFade 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    @keyframes tabFade {
+      from { opacity: 0; transform: translateX(8px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    /* Safe iOS touch feedback */
+    .scroll-area {
+      scroll-behavior: smooth;
+      overscroll-behavior-y: contain;
+    }
+  
+    .ob-hero {
+      text-align: center;
+      padding: 6px 8px 16px;
+    }
+    .ob-logo {
+      width: 54px;
+      height: 54px;
+      border-radius: 14px;
+      border: 1px solid var(--hair-strong);
+      background: var(--surface);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 12px;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.22);
+    }
+    .ob-title {
+      margin: 0 0 6px;
+      font-size: 21px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      color: var(--ink);
+    }
+    .ob-title span { color: var(--blue); }
+    .ob-desc {
+      margin: 0 auto 12px;
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--mute);
+      max-width: 310px;
+    }
+    .ob-pills {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .ob-pill {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--hair);
+      background: var(--surface);
+      color: var(--ink-2);
+    }
+    .ob-pill.b { background: var(--blue-soft); color: var(--blue-text); border-color: var(--blue-border); }
+    .ob-pill.y { background: var(--yellow-soft); color: var(--yellow-text); border-color: var(--yellow-border); }
+  </style>
+</head>
+<body>
+  <div class="stage">
+    <div class="shell">
+      <!-- Splash Screen with Logo -->
+      <div class="splash-screen" id="splash">
+        <div class="splash-logo">
+          <svg width="46" height="46" viewBox="0 0 64 64" fill="none">
+            <path d="M16 44V20L32 36L48 20V44" stroke="#F8FAFC" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <rect x="16" y="50" width="21" height="4.5" rx="2.2" fill="#60A5FA"/>
+            <rect x="40" y="50" width="8" height="4.5" rx="2.2" fill="#FACC15"/>
+          </svg>
+        </div>
+        <div class="splash-word">MONO<span>.</span></div>
+        <div class="splash-bar"><div class="splash-bar-fill"></div></div>
+      </div>
+
+      <!-- Exit Screen -->
+      <div class="exit-screen hidden" id="exit-screen">
+        <div class="splash-logo" style="animation:none;">
+          <svg width="44" height="44" viewBox="0 0 64 64" fill="none">
+            <path d="M16 44V20L32 36L48 20V44" stroke="#F8FAFC" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <rect x="16" y="50" width="21" height="4.5" rx="2.2" fill="#60A5FA"/>
+            <rect x="40" y="50" width="8" height="4.5" rx="2.2" fill="#FACC15"/>
+          </svg>
+        </div>
+        <h2>Session fermée</h2>
+        <p>Tes données sont enregistrées localement sur cet appareil.</p>
+        <button class="btn blue" type="button" id="btn-reopen" style="max-width:220px; margin-top:6px;">Rouvrir MONO</button>
+      </div>
+      <header class="hdr">
+        <div class="brand">
+          <span class="brand-title">MONO<span>.</span></span>
+          <span class="rank-badge" id="hdr-rank">RANG E</span>
+        </div>
+        <div class="hdr-actions">
+          <button class="icon-btn" id="btn-quit" type="button" aria-label="Quitter l’application" title="Quitter">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          </button>
+          <button class="icon-btn" id="btn-theme" type="button" aria-label="Thème">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/></svg>
+          </button>
+          <button class="icon-btn" id="btn-sound" type="button" aria-label="Son">
+            <svg id="icon-sound" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>
+          </button>
+          <button class="icon-btn" id="btn-install" type="button" aria-label="Installer">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 20h16"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+      <main class="scroll-area">
+        <!-- ONBOARDING (ZERO DEFAULT DATA) -->
+        <section class="onboard-wrap" id="screen-onboarding">
+          <div class="ob-hero">
+            <div class="ob-logo">
+              <svg width="30" height="30" viewBox="0 0 64 64" fill="none">
+                <path d="M16 44V20L32 36L48 20V44" stroke="currentColor" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+                <rect x="16" y="50" width="21" height="4.5" rx="2.2" fill="#60A5FA"/>
+                <rect x="40" y="50" width="8" height="4.5" rx="2.2" fill="#FACC15"/>
+              </svg>
+            </div>
+            <h1 class="ob-title">Bienvenue sur MONO<span>.</span></h1>
+            <p class="ob-desc">Configure ton profil pour transformer tes objectifs quotidiens en quêtes et estimer ton épargne mensuelle — aucune donnée par défaut.</p>
+            <div class="ob-pills">
+              <span class="ob-pill b">Quêtes &amp; XP</span>
+              <span class="ob-pill y">Épargne mensuelle</span>
+              <span class="ob-pill">100 % local</span>
+            </div>
+          </div>
+          <form class="form-box" id="form-onboarding">
+            <div>
+              <label class="lbl" for="ob-name">Nom ou pseudo *</label>
+              <input type="text" id="ob-name" placeholder="Ex : Kouamé, Awa..." maxlength="40" required>
+            </div>
+            <div class="form-2">
+              <div>
+                <label class="lbl" for="ob-currency">Devise *</label>
+                <select id="ob-currency">
+                  <option value="FCFA" selected>FCFA</option>
+                  <option value="EUR">EUR</option>
+                  <option value="USD">USD</option>
+                  <option value="MAD">MAD</option>
+                </select>
+              </div>
+              <div>
+                <label class="lbl" for="ob-funds">Fonds de départ *</label>
+                <input type="number" inputmode="decimal" id="ob-funds" min="0" step="any" placeholder="0" required>
+              </div>
+            </div>
+            <div class="form-2">
+              <div>
+                <label class="lbl" for="ob-income">Revenu / mois *</label>
+                <input type="number" inputmode="decimal" id="ob-income" min="0" step="any" placeholder="Ex : 150000" required>
+              </div>
+              <div>
+                <label class="lbl" for="ob-fixed">Charges fixes *</label>
+                <input type="number" inputmode="decimal" id="ob-fixed" min="0" step="any" placeholder="Loyer..." required>
+              </div>
+            </div>
+            <div class="form-2">
+              <div>
+                <label class="lbl" for="ob-food">Plaf. Alim.</label>
+                <input type="number" inputmode="decimal" id="ob-food" min="0" step="any" placeholder="0">
+              </div>
+              <div>
+                <label class="lbl" for="ob-trans">Plaf. Transp.</label>
+                <input type="number" inputmode="decimal" id="ob-trans" min="0" step="any" placeholder="0">
+              </div>
+            </div>
+            <div class="form-2">
+              <div>
+                <label class="lbl" for="ob-fun">Plaf. Sorties</label>
+                <input type="number" inputmode="decimal" id="ob-fun" min="0" step="any" placeholder="0">
+              </div>
+              <div>
+                <label class="lbl" for="ob-net">Plaf. Internet</label>
+                <input type="number" inputmode="decimal" id="ob-net" min="0" step="any" placeholder="0">
+              </div>
+            </div>
+            <button class="btn blue" type="submit">Démarrer</button>
+          </form>
+        </section>
+
+        <!-- APP VIEWS -->
+        <div id="screen-app" class="hidden">
+          <!-- TAB 1: HUD -->
+          <section class="view active" id="view-hud">
+            <div class="hero-card" id="hero-card">
+              <div class="hero-top">
+                <div>
+                  <div class="hero-name" id="hud-name">—</div>
+                  <div class="hero-sub" id="hud-xp-text">0 / 500 XP</div>
+                </div>
+                <div class="hero-lvl">
+                  <div class="lbl">Niv.</div>
+                  <div class="num" id="hud-level">01</div>
+                </div>
+              </div>
+              <div class="gauge-row">
+                <div class="track"><div class="fill shimmer" id="hud-xp-bar" style="width:0%"></div></div>
+              </div>
+              <div class="gauge-row">
+                <div class="gauge-meta">
+                  <span>Énergie</span>
+                  <span id="hud-energy-text">100 / 100</span>
+                </div>
+                <div class="track"><div class="fill energy" id="hud-energy-bar" style="width:100%"></div></div>
+              </div>
+            </div>
+
+            <!-- iOS install hint (shown only on Safari non-standalone) -->
+            <div class="ios-tip hidden" id="ios-tip">
+              <span>iPhone : appuie sur <strong>Partager</strong> → <strong>Sur l’écran d’accueil</strong></span>
+              <button type="button" id="ios-tip-close" aria-label="Fermer">×</button>
+            </div>
+
+            <!-- Bonus Feature: Budget du jour recommandé -->
+            <div class="daily-card" id="daily-card">
+              <div class="daily-left">
+                <div class="daily-lbl">Budget du jour</div>
+                <div class="daily-val" id="daily-allowance">0 FCFA</div>
+              </div>
+              <div class="daily-right">
+                <div id="daily-days">— j restants</div>
+                <div>avant fin de mois</div>
+              </div>
+            </div>
+
+            <div class="kpi-grid">
+              <div class="kpi-card">
+                <div class="kpi-top">
+                  <span class="kpi-lbl">Fonds</span>
+                  <span class="kpi-ico"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 7H4a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2z"/></svg></span>
+                </div>
+                <div class="kpi-val-wrap"><span class="kpi-num" id="kpi-funds">0</span><span class="kpi-cur" data-cur>FCFA</span></div>
+                <div class="kpi-sub">Total dispo</div>
+              </div>
+              <div class="kpi-card accent-blue">
+                <div class="kpi-top">
+                  <span class="kpi-lbl">Reste</span>
+                  <span class="kpi-ico"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/></svg></span>
+                </div>
+                <div class="kpi-val-wrap"><span class="kpi-num" id="kpi-left">0</span><span class="kpi-cur" data-cur>FCFA</span></div>
+                <div class="kpi-sub" id="kpi-spent-sub">0 dépensés</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-top">
+                  <span class="kpi-lbl">Épargne</span>
+                  <span class="kpi-ico"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/></svg></span>
+                </div>
+                <div class="kpi-val-wrap"><span class="kpi-num" id="kpi-potential">0</span><span class="kpi-cur" data-cur>FCFA</span></div>
+                <div class="kpi-sub" id="kpi-rate">0,0 %</div>
+              </div>
+              <div class="kpi-card accent-yellow">
+                <div class="kpi-top">
+                  <span class="kpi-lbl">Objectif</span>
+                  <span class="kpi-ico"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg></span>
+                </div>
+                <div class="kpi-val-wrap"><span class="kpi-num" id="kpi-target">0</span><span class="kpi-cur" data-cur>FCFA</span></div>
+                <div class="kpi-sub" id="kpi-mode-sub">75 %</div>
+              </div>
+            </div>
+
+            <div class="sec-head">
+              <h2>Quêtes</h2>
+              <span id="hud-q-count">0 / 0</span>
+            </div>
+            <div class="list" id="hud-quests"></div>
+
+            <div class="btn-pair">
+              <button class="btn secondary" type="button" id="btn-rest">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                <span>+15</span>
+              </button>
+              <button class="btn blue" type="button" id="btn-go-exp">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                <span>Dépense</span>
+              </button>
+            </div>
+          </section>
+
+          <!-- TAB 2: QUESTS -->
+          <section class="view" id="view-quests">
+            <div class="sec-head" style="margin-top:0;">
+              <h2>Nouvelle quête</h2>
+              <span>XP</span>
+            </div>
+            <form class="form-box" id="form-quest">
+              <div>
+                <label class="lbl" for="q-title">Intitulé</label>
+                <input type="text" id="q-title" placeholder="Ton objectif..." maxlength="60" required>
+              </div>
+              <div class="form-2">
+                <div>
+                  <label class="lbl" for="q-cat">Catégorie</label>
+                  <select id="q-cat">
+                    <option value="Discipline">Discipline</option>
+                    <option value="Énergie">Énergie</option>
+                    <option value="Finance">Finance</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="lbl" for="q-xp">XP</label>
+                  <select id="q-xp">
+                    <option value="40">+40 XP</option>
+                    <option value="70" selected>+70 XP</option>
+                    <option value="100">+100 XP</option>
+                  </select>
+                </div>
+              </div>
+              <button class="btn blue" type="submit">Ajouter</button>
+            </form>
+
+            <div class="chips" id="q-filters">
+              <button class="chip active" type="button" data-filter="all">Toutes</button>
+              <button class="chip" type="button" data-filter="Discipline">Discipline</button>
+              <button class="chip" type="button" data-filter="Énergie">Énergie</button>
+              <button class="chip" type="button" data-filter="Finance">Finance</button>
+            </div>
+
+            <div class="list" id="q-list"></div>
+          </section>
+
+          <!-- TAB 3: EXPENSES -->
+          <section class="view" id="view-expenses">
+            <div class="sec-head" style="margin-top:0;">
+              <h2>Nouvelle dépense</h2>
+              <span id="exp-total">0</span>
+            </div>
+            <form class="form-box" id="form-exp">
+              <div>
+                <label class="lbl" for="e-label">Libellé</label>
+                <input type="text" id="e-label" placeholder="Ex : repas, transport..." maxlength="50" required>
+              </div>
+              <div class="form-2">
+                <div>
+                  <label class="lbl" for="e-amount">Montant</label>
+                  <input type="number" inputmode="decimal" id="e-amount" min="1" step="any" placeholder="0" required>
+                </div>
+                <div>
+                  <label class="lbl" for="e-cat">Catégorie</label>
+                  <select id="e-cat">
+                    <option value="Alimentation">Alimentation</option>
+                    <option value="Transport">Transport</option>
+                    <option value="Sorties">Sorties</option>
+                    <option value="Internet">Internet</option>
+                    <option value="Autre">Autre</option>
+                  </select>
+                </div>
+              </div>
+              <button class="btn blue" type="submit">Enregistrer</button>
+            </form>
+
+            <div class="sec-head">
+              <h2>Historique</h2>
+              <span id="exp-count">0</span>
+            </div>
+            <div class="list" id="exp-list"></div>
+          </section>
+
+          <!-- TAB 4: VAULT & PROFILE -->
+          <section class="view" id="view-vault">
+            <div class="mode-tabs" id="mode-tabs">
+              <button class="mode-tab" type="button" data-rate="0.5"><strong>Prudent</strong>50 %</button>
+              <button class="mode-tab active" type="button" data-rate="0.75"><strong>Équilibré</strong>75 %</button>
+              <button class="mode-tab" type="button" data-rate="1"><strong>Hardcore</strong>100 %</button>
+            </div>
+
+            <div class="hero-card" style="padding:13px;">
+              <div class="sec-head" style="margin:0 0 8px;">
+                <h2>Projection 12 mois</h2>
+                <span id="vault-12m">0</span>
+              </div>
+              <div id="vault-svg"></div>
+            </div>
+
+            <div class="sec-head">
+              <h2>Plafonds</h2>
+              <span>Réel / Cap</span>
+            </div>
+            <div class="bar-list" id="vault-bars"></div>
+
+            <div class="goal-card">
+              <div class="goal-head">
+                <span class="goal-title" id="goal-display-title">Objectif d’épargne</span>
+                <span class="goal-pct" id="goal-display-pct">0 %</span>
+              </div>
+              <div class="track"><div class="fill shimmer" id="goal-bar" style="width:0%"></div></div>
+              <div class="gauge-meta" style="margin-top:5px;">
+                <span id="goal-current-txt">0</span>
+                <span id="goal-target-txt">Cible : non définie</span>
+              </div>
+              <div class="form-2" style="margin-top:10px;">
+                <input type="text" id="g-name" placeholder="Nom (ex : Téléphone)" maxlength="32">
+                <input type="number" inputmode="decimal" id="g-amount" min="0" step="any" placeholder="Montant cible">
+              </div>
+              <button class="btn secondary" type="button" id="btn-save-goal" style="margin-top:8px; padding:8px;">Définir l’objectif</button>
+            </div>
+
+            <div class="sec-head">
+              <h2>Profil</h2>
+              <span>Auto</span>
+            </div>
+            <form class="form-box" id="form-profile">
+              <div class="form-2">
+                <div>
+                  <label class="lbl" for="p-name">Nom</label>
+                  <input type="text" id="p-name" maxlength="40" required>
+                </div>
+                <div>
+                  <label class="lbl" for="p-currency">Devise</label>
+                  <select id="p-currency">
+                    <option value="FCFA">FCFA</option>
+                    <option value="EUR">EUR</option>
+                    <option value="USD">USD</option>
+                    <option value="MAD">MAD</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-2">
+                <div>
+                  <label class="lbl" for="p-funds">Fonds départ</label>
+                  <input type="number" inputmode="decimal" id="p-funds" min="0" step="any">
+                </div>
+                <div>
+                  <label class="lbl" for="p-income">Revenu / mois</label>
+                  <input type="number" inputmode="decimal" id="p-income" min="0" step="any">
+                </div>
+              </div>
+              <div class="form-2">
+                <div>
+                  <label class="lbl" for="p-fixed">Fixes</label>
+                  <input type="number" inputmode="decimal" id="p-fixed" min="0" step="any">
+                </div>
+                <div>
+                  <label class="lbl" for="p-food">Alim.</label>
+                  <input type="number" inputmode="decimal" id="p-food" min="0" step="any">
+                </div>
+              </div>
+              <div class="form-2">
+                <div>
+                  <label class="lbl" for="p-trans">Transp.</label>
+                  <input type="number" inputmode="decimal" id="p-trans" min="0" step="any">
+                </div>
+                <div>
+                  <label class="lbl" for="p-fun">Sorties</label>
+                  <input type="number" inputmode="decimal" id="p-fun" min="0" step="any">
+                </div>
+              </div>
+              <div>
+                <label class="lbl" for="p-net">Internet</label>
+                <input type="number" inputmode="decimal" id="p-net" min="0" step="any">
+              </div>
+              <button class="btn blue" type="submit">Enregistrer</button>
+            </form>
+
+            <div class="btn-pair">
+              <button class="btn secondary" type="button" id="btn-export">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                <span>CSV</span>
+              </button>
+              <button class="btn secondary" type="button" id="btn-reset">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+                <span>Effacer</span>
+              </button>
+            </div>
+          </section>
+        </div>
+      </main>
+
+      <!-- Bottom Nav -->
+      <nav class="tab-bar hidden" id="tab-bar" aria-label="Navigation">
+        <button class="tab-btn active" type="button" data-tab="hud">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+          <span>Accueil</span>
+        </button>
+        <button class="tab-btn" type="button" data-tab="quests">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          <span>Quêtes</span>
+        </button>
+        <button class="tab-btn" type="button" data-tab="expenses">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+          <span>Dépenses</span>
+        </button>
+        <button class="tab-btn" type="button" data-tab="vault">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+          <span>Coffre</span>
+        </button>
+      </nav>
+
+      <!-- Modal -->
+      <div class="modal-bg" id="modal">
+        <div class="modal">
+          <h3 id="modal-title">Info</h3>
+          <p id="modal-desc"></p>
+          <div class="modal-btns" id="modal-btns"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'mono_mobile_clean_v1';
+      let state = loadState();
+      let qFilter = 'all';
+      let audioCtx = null;
+      let toastTimer = null;
+      let deferredPrompt = null;
+
+      function loadState() {
+        try {
+          const r = localStorage.getItem(STORAGE_KEY);
+          return r ? JSON.parse(r) : null;
+        } catch (err) { return null; }
+      }
+      function saveState() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (err) {}
+      }
+      function fmtNum(n) {
+        return Math.round(Number(n) || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+      }
+      function fmt(n) {
+        const cur = state && state.profile ? state.profile.currency : 'FCFA';
+        return fmtNum(n) + ' ' + cur;
+      }
+      function beep(freq, dur) {
+        if (state && !state.sound) return;
+        try {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return;
+          if (!audioCtx) audioCtx = new Ctx();
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          const osc = audioCtx.createOscillator();
+          const g = audioCtx.createGain();
+          osc.type = 'square'; osc.frequency.value = freq;
+          g.gain.setValueAtTime(0.025, audioCtx.currentTime);
+          g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+          osc.connect(g); g.connect(audioCtx.destination);
+          osc.start(); osc.stop(audioCtx.currentTime + dur);
+        } catch (err) {}
+      }
+      function toast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg; el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 2100);
+      }
+      function spawnXP(el, text) {
+        try {
+          const r = el.getBoundingClientRect();
+          const b = document.createElement('div');
+          b.className = 'xp-burst'; b.textContent = text;
+          b.style.left = (r.left + r.width / 2) + 'px';
+          b.style.top = (r.top - 4) + 'px';
+          document.body.appendChild(b);
+          setTimeout(() => b.remove(), 920);
+        } catch (err) {}
+      }
+      function openModal(title, desc, buttons) {
+        document.getElementById('modal-title').textContent = title;
+        document.getElementById('modal-desc').textContent = desc;
+        const wrap = document.getElementById('modal-btns');
+        wrap.innerHTML = '';
+        wrap.style.gridTemplateColumns = buttons.length === 1 ? '1fr' : '1fr 1fr';
+        buttons.forEach((b) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = b.sec ? 'btn secondary' : 'btn blue';
+          btn.textContent = b.label;
+          btn.addEventListener('click', () => {
+            document.getElementById('modal').classList.remove('open');
+            if (b.onClick) b.onClick();
+          });
+          wrap.appendChild(btn);
+        });
+        document.getElementById('modal').classList.add('open');
+      }
+
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+      });
+
+      document.getElementById('btn-install').addEventListener('click', async () => {
+        if (deferredPrompt) {
+          deferredPrompt.prompt();
+          await deferredPrompt.userChoice;
+          deferredPrompt = null;
+          return;
+        }
+        openModal(
+          'Installer sur mobile',
+          'Android (Chrome) : appuie sur ⋮ puis « Installer l’application ». iPhone (Safari) : appuie sur Partager puis « Sur l’écran d’accueil ».',
+          [{ label: 'OK', onClick: null }]
+        );
+      });
+
+      document.getElementById('btn-theme').addEventListener('click', () => {
+        const cur = document.documentElement.getAttribute('data-theme') || 'dark';
+        const next = cur === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+        if (state) { state.theme = next; saveState(); render(); }
+        toast(next === 'dark' ? 'Mode sombre' : 'Mode clair');
+      });
+
+      document.getElementById('btn-sound').addEventListener('click', () => {
+        if (!state) return;
+        state.sound = !state.sound;
+        saveState(); render();
+      });
+
+      document.getElementById('form-onboarding').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('ob-name').value.trim();
+        if (!name) return;
+        state = {
+          theme: document.documentElement.getAttribute('data-theme') || 'dark',
+          sound: true,
+          level: 1,
+          xp: 0,
+          energy: 100,
+          savingRate: 0.75,
+          profile: {
+            name,
+            currency: document.getElementById('ob-currency').value,
+            startingFunds: Math.max(0, Number(document.getElementById('ob-funds').value) || 0)
+          },
+          budget: {
+            income: Math.max(0, Number(document.getElementById('ob-income').value) || 0),
+            fixed: Math.max(0, Number(document.getElementById('ob-fixed').value) || 0),
+            caps: {
+              Alimentation: Math.max(0, Number(document.getElementById('ob-food').value) || 0),
+              Transport: Math.max(0, Number(document.getElementById('ob-trans').value) || 0),
+              Sorties: Math.max(0, Number(document.getElementById('ob-fun').value) || 0),
+              Internet: Math.max(0, Number(document.getElementById('ob-net').value) || 0),
+              Autre: 0
+            }
+          },
+          quests: [],
+          expenses: []
+        };
+        saveState(); beep(640, 0.1); boot(); toast('Bienvenue ' + name);
+      });
+
+      function computeFinance() {
+        const byCat = { Alimentation: 0, Transport: 0, Sorties: 0, Internet: 0, Autre: 0 };
+        let totalVar = 0;
+        state.expenses.forEach((e) => {
+          const amt = Number(e.amount) || 0;
+          totalVar += amt;
+          if (byCat[e.category] !== undefined) byCat[e.category] += amt;
+          else byCat.Autre += amt;
+        });
+        const income = Math.max(0, Number(state.budget.income) || 0);
+        const fixed = Math.max(0, Number(state.budget.fixed) || 0);
+        const totalSpent = fixed + totalVar;
+        const left = income - totalSpent;
+        let leaks = 0;
+        Object.keys(byCat).forEach((cat) => {
+          const cap = Math.max(0, Number(state.budget.caps[cat]) || 0);
+          if (cap > 0 && byCat[cat] > cap) leaks += (byCat[cat] - cap);
+        });
+        const potential = Math.max(0, left) + leaks;
+        const pct = income > 0 ? (potential / income) * 100 : 0;
+        const target = Math.round(potential * state.savingRate);
+        const currentFunds = Math.max(0, Number(state.profile.startingFunds) || 0) + left;
+        return { byCat, totalVar, income, fixed, totalSpent, left, leaks, potential, pct, target, currentFunds };
+      }
+
+      function getRank(level, xp, doneQ, expCount, pct) {
+        const act = Math.min(20, doneQ * 5 + Math.min(10, expCount * 2));
+        const fin = expCount > 0 ? Math.min(30, pct * 0.8) : 0;
+        const s = (level - 1) * 18 + (xp / 500) * 14 + act + fin;
+        if (s >= 90) return 'S';
+        if (s >= 70) return 'A';
+        if (s >= 50) return 'B';
+        if (s >= 30) return 'C';
+        if (s >= 12) return 'D';
+        return 'E';
+      }
+
+      function catIcon(cat) {
+        if (cat === 'Énergie') return { cls: 'c-yellow', svg: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>' };
+        if (cat === 'Finance') return { cls: 'c-blue', svg: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="2" x2="12" y2="22"/><path d="M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>' };
+        return { cls: '', svg: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg>' };
+      }
+
+      function makeQuestRow(q, allowDel) {
+        const row = document.createElement('div');
+        row.className = 'row' + (q.done ? ' done' : '');
+        const chk = document.createElement('button');
+        chk.type = 'button'; chk.className = 'chk';
+        chk.innerHTML = q.done ? '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>' : '';
+        chk.addEventListener('click', (ev) => {
+          q.done = !q.done;
+          if (q.done) {
+            state.xp += q.xp;
+            state.energy = Math.max(10, state.energy - 5);
+            beep(600, 0.08);
+            spawnXP(ev.currentTarget, '+' + q.xp + ' XP');
+            let up = false;
+            while (state.xp >= 500) { state.xp -= 500; state.level += 1; up = true; }
+            if (up) {
+              const hc = document.getElementById('hero-card');
+              if (hc) { hc.classList.remove('level-pulse'); void hc.offsetWidth; hc.classList.add('level-pulse'); }
+            }
+            toast(up ? 'NIVEAU ' + String(state.level).padStart(2, '0') + ' !' : '+' + q.xp + ' XP');
+          } else {
+            state.xp = Math.max(0, state.xp - q.xp);
+            state.energy = Math.min(100, state.energy + 5);
+            beep(280, 0.06);
+          }
+          saveState(); render();
+        });
+        const info = catIcon(q.category);
+        const ico = document.createElement('span');
+        ico.className = 'cat-ico ' + info.cls;
+        ico.innerHTML = info.svg;
+        const body = document.createElement('div'); body.className = 'row-body';
+        const t = document.createElement('div'); t.className = 'row-title'; t.textContent = q.title;
+        const m = document.createElement('div'); m.className = 'row-meta'; m.textContent = q.category;
+        body.append(t, m);
+        const pill = document.createElement('span'); pill.className = 'pill'; pill.textContent = '+' + q.xp;
+        row.append(chk, ico, body, pill);
+        if (allowDel) {
+          const del = document.createElement('button');
+          del.type = 'button'; del.className = 'del-btn'; del.textContent = '×';
+          del.addEventListener('click', () => {
+            state.quests = state.quests.filter((i) => i.id !== q.id);
+            saveState(); render(); toast('Supprimée');
+          });
+          row.appendChild(del);
+        }
+        return row;
+      }
+
+      function renderSVG(target) {
+        const total12 = Math.max(0, target) * 12;
+        document.getElementById('vault-12m').textContent = fmt(total12);
+        const isDark = state.theme === 'dark';
+        const blue = isDark ? '#60A5FA' : '#2563EB';
+        const yellow = isDark ? '#FACC15' : '#EAB308';
+        const textCol = isDark ? '#94A3B8' : '#526071';
+        const grid = isDark ? '#272A30' : '#E2E8F0';
+        const W = 340, H = 160, pL = 10, pR = 10, pT = 14, pB = 26;
+        const iW = W - pL - pR, iH = H - pT - pB, bW = Math.floor(iW / 12) - 4;
+        const max = Math.max(total12, 1);
+        let bars = '';
+        for (let m = 1; m <= 12; m++) {
+          const val = Math.max(0, target) * m;
+          const bh = Math.max(3, (val / max) * iH);
+          const x = pL + (m - 1) * (iW / 12) + 2;
+          const y = pT + iH - bh;
+          bars += '<rect class="svg-bar-anim" style="animation-delay:' + (m * 0.03).toFixed(2) + 's" x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + bW + '" height="' + bh.toFixed(1) + '" rx="2.5" fill="' + (m === 12 ? yellow : blue) + '"><title>M' + m + ' : ' + fmt(val) + '</title></rect>';
+          bars += '<text x="' + (x + bW / 2).toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="' + textCol + '">M' + m + '</text>';
+        }
+        document.getElementById('vault-svg').innerHTML =
+          '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%">' +
+            '<line x1="' + pL + '" y1="' + (pT + iH) + '" x2="' + (W - pR) + '" y2="' + (pT + iH) + '" stroke="' + grid + '"/>' +
+            bars +
+          '</svg>';
+      }
+
+      function render() {
+        if (!state) return;
+        document.documentElement.setAttribute('data-theme', state.theme || 'dark');
+        document.getElementById('icon-sound').innerHTML = state.sound
+          ? '<path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/>'
+          : '<path d="M11 5L6 9H2v6h4l5 4V5z"/><line x1="22" y1="9" x2="16" y2="15"/><line x1="16" y1="9" x2="22" y2="15"/>';
+
+        const fin = computeFinance();
+        const done = state.quests.filter((q) => q.done).length;
+        const rank = getRank(state.level, state.xp, done, state.expenses.length, fin.pct);
+
+        document.getElementById('hdr-rank').textContent = 'RANG ' + rank;
+        document.querySelectorAll('[data-cur]').forEach((el) => { el.textContent = state.profile.currency; });
+
+        document.getElementById('hud-name').textContent = state.profile.name;
+        document.getElementById('hud-level').textContent = String(state.level).padStart(2, '0');
+        document.getElementById('hud-xp-text').textContent = state.xp + ' / 500 XP';
+        document.getElementById('hud-xp-bar').style.width = Math.min(100, (state.xp / 500) * 100) + '%';
+        document.getElementById('hud-energy-text').textContent = state.energy + ' / 100';
+        document.getElementById('hud-energy-bar').style.width = Math.min(100, Math.max(0, state.energy)) + '%';
+
+        document.getElementById('kpi-funds').textContent = fmtNum(fin.currentFunds);
+        document.getElementById('kpi-left').textContent = fmtNum(fin.left);
+        document.getElementById('kpi-spent-sub').textContent = fmtNum(fin.totalSpent) + ' dép.';
+        document.getElementById('kpi-potential').textContent = fmtNum(fin.potential);
+        document.getElementById('kpi-rate').textContent = fin.pct.toFixed(1).replace('.', ',') + ' %';
+        document.getElementById('kpi-target').textContent = fmtNum(fin.target);
+        document.getElementById('kpi-mode-sub').textContent = Math.round(state.savingRate * 100) + ' %';
+
+        document.getElementById('hud-q-count').textContent = done + ' / ' + state.quests.length;
+        const hq = document.getElementById('hud-quests');
+        hq.innerHTML = '';
+        if (state.quests.length === 0) hq.innerHTML = '<div class="empty">Aucune quête. Ajoute-en dans Quêtes.</div>';
+        else state.quests.slice(0, 3).forEach((q) => hq.appendChild(makeQuestRow(q, false)));
+
+        const filtered = state.quests.filter((q) => qFilter === 'all' || q.category === qFilter);
+        const ql = document.getElementById('q-list');
+        ql.innerHTML = '';
+        if (filtered.length === 0) ql.innerHTML = '<div class="empty">Aucune quête ici.</div>';
+        else filtered.forEach((q) => ql.appendChild(makeQuestRow(q, true)));
+
+        document.getElementById('exp-total').textContent = fmt(fin.totalVar);
+        document.getElementById('exp-count').textContent = String(state.expenses.length);
+        const el = document.getElementById('exp-list');
+        el.innerHTML = '';
+        if (state.expenses.length === 0) el.innerHTML = '<div class="empty">Aucune dépense enregistrée.</div>';
+        else state.expenses.slice().reverse().forEach((e) => {
+          const row = document.createElement('div');
+          row.className = 'row';
+          const body = document.createElement('div'); body.className = 'row-body';
+          const t = document.createElement('div'); t.className = 'row-title'; t.textContent = e.label;
+          const m = document.createElement('div'); m.className = 'row-meta'; m.textContent = e.category + ' · ' + e.date;
+          body.append(t, m);
+          const p = document.createElement('span'); p.className = 'pill amt'; p.textContent = '-' + fmtNum(e.amount);
+          const d = document.createElement('button'); d.type = 'button'; d.className = 'del-btn'; d.textContent = '×';
+          d.addEventListener('click', () => {
+            state.expenses = state.expenses.filter((x) => x.id !== e.id);
+            saveState(); render(); toast('Retirée');
+          });
+          row.append(body, p, d); el.appendChild(row);
+        });
+
+        document.querySelectorAll('#mode-tabs .mode-tab').forEach((b) => {
+          b.classList.toggle('active', Number(b.dataset.rate) === state.savingRate);
+        });
+
+        const vb = document.getElementById('vault-bars');
+        vb.innerHTML = '';
+        ['Alimentation', 'Transport', 'Sorties', 'Internet'].forEach((cat) => {
+          const spent = fin.byCat[cat] || 0;
+          const cap = Math.max(0, Number(state.budget.caps[cat]) || 0);
+          const maxRef = Math.max(spent, cap, 1);
+          const w = cap === 0 && spent === 0 ? 0 : Math.min(100, (spent / maxRef) * 100);
+          const over = cap > 0 && spent > cap;
+          const div = document.createElement('div');
+          div.innerHTML =
+            '<div class="bar-head"><span>' + cat + '</span><span>' + fmtNum(spent) + (cap > 0 ? ' / ' + fmtNum(cap) : '') + '</span></div>' +
+            '<div class="track"><div class="fill' + (over ? ' over' : ' neutral') + '" style="width:' + w + '%"></div></div>';
+          vb.appendChild(div);
+        });
+
+        document.getElementById('p-name').value = state.profile.name;
+        document.getElementById('p-currency').value = state.profile.currency;
+        document.getElementById('p-funds').value = state.profile.startingFunds;
+        document.getElementById('p-income').value = state.budget.income;
+        document.getElementById('p-fixed').value = state.budget.fixed;
+        document.getElementById('p-food').value = state.budget.caps.Alimentation;
+        document.getElementById('p-trans').value = state.budget.caps.Transport;
+        document.getElementById('p-fun').value = state.budget.caps.Sorties;
+        document.getElementById('p-net').value = state.budget.caps.Internet;
+
+        renderSVG(fin.target);
+      }
+
+      function switchTab(t) {
+        document.querySelectorAll('.view').forEach((v) => v.classList.remove('active'));
+        document.getElementById('view-' + t).classList.add('active');
+        document.querySelectorAll('.tab-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === t));
+        beep(440, 0.04);
+      }
+
+      document.querySelectorAll('.tab-btn').forEach((b) => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+      document.getElementById('btn-go-exp').addEventListener('click', () => switchTab('expenses'));
+      document.getElementById('btn-rest').addEventListener('click', () => {
+        state.energy = Math.min(100, state.energy + 15);
+        beep(540, 0.08); saveState(); render(); toast('+15 Énergie');
+      });
+
+      document.getElementById('form-quest').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const el = document.getElementById('q-title');
+        const title = el.value.trim();
+        if (!title) return;
+        state.quests.unshift({ id: 'q_' + Date.now(), title, category: document.getElementById('q-cat').value, xp: Number(document.getElementById('q-xp').value) || 70, done: false });
+        el.value = ''; beep(620, 0.06); saveState(); render(); toast('Quête ajoutée');
+      });
+
+      document.querySelectorAll('#q-filters .chip').forEach((c) => {
+        c.addEventListener('click', () => {
+          qFilter = c.dataset.filter;
+          document.querySelectorAll('#q-filters .chip').forEach((x) => x.classList.toggle('active', x === c));
+          render();
+        });
+      });
+
+      document.getElementById('form-exp').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const l = document.getElementById('e-label');
+        const a = document.getElementById('e-amount');
+        const label = l.value.trim();
+        const amount = Number(a.value);
+        if (!label || !amount || amount <= 0) return;
+        state.expenses.push({ id: 'e_' + Date.now(), label, category: document.getElementById('e-cat').value, amount, date: new Date().toISOString().slice(0, 10) });
+        l.value = ''; a.value = ''; beep(360, 0.05); saveState(); render(); toast('Enregistrée');
+      });
+
+      document.querySelectorAll('#mode-tabs .mode-tab').forEach((b) => {
+        b.addEventListener('click', () => { state.savingRate = Number(b.dataset.rate); beep(500, 0.05); saveState(); render(); });
+      });
+
+      document.getElementById('form-profile').addEventListener('submit', (e) => {
+        e.preventDefault();
+        state.profile.name = document.getElementById('p-name').value.trim() || state.profile.name;
+        state.profile.currency = document.getElementById('p-currency').value;
+        state.profile.startingFunds = Math.max(0, Number(document.getElementById('p-funds').value) || 0);
+        state.budget.income = Math.max(0, Number(document.getElementById('p-income').value) || 0);
+        state.budget.fixed = Math.max(0, Number(document.getElementById('p-fixed').value) || 0);
+        state.budget.caps.Alimentation = Math.max(0, Number(document.getElementById('p-food').value) || 0);
+        state.budget.caps.Transport = Math.max(0, Number(document.getElementById('p-trans').value) || 0);
+        state.budget.caps.Sorties = Math.max(0, Number(document.getElementById('p-fun').value) || 0);
+        state.budget.caps.Internet = Math.max(0, Number(document.getElementById('p-net').value) || 0);
+        beep(660, 0.07); saveState(); render(); toast('Profil enregistré');
+      });
+
+      document.getElementById('btn-export').addEventListener('click', () => {
+        const rows = [['Date', 'Libellé', 'Catégorie', 'Montant', 'Devise']];
+        state.expenses.forEach((e) => rows.push([e.date, '"' + String(e.label).replace(/"/g, '""') + '"', e.category, e.amount, state.profile.currency]));
+        try {
+          const blob = new Blob([rows.map((r) => r.join(',')).join('\n')], { type: 'text/csv;charset=utf-8;' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a'); a.href = url; a.download = 'mono-mobile-depenses.csv';
+          document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+          toast('CSV téléchargé');
+        } catch (err) { toast('Export impossible'); }
+      });
+
+      document.getElementById('btn-reset').addEventListener('click', () => {
+        openModal('Tout effacer ?', 'Ton profil, tes quêtes et tes dépenses seront supprimés.', [
+          { label: 'Annuler', sec: true, onClick: null },
+          {
+            label: 'Effacer',
+            onClick: () => {
+              try { localStorage.removeItem(STORAGE_KEY); } catch (err) {}
+              state = null;
+              boot();
+              toast('Réinitialisé');
+            }
+          }
+        ]);
+      });
+
+      document.getElementById('modal').addEventListener('click', (e) => {
+        if (e.target.id === 'modal') document.getElementById('modal').classList.remove('open');
+      });
+
+      function boot() {
+        if (!state || !state.profile) {
+          document.getElementById('screen-onboarding').classList.remove('hidden');
+          document.getElementById('screen-app').classList.add('hidden');
+          document.getElementById('tab-bar').classList.add('hidden');
+        } else {
+          document.getElementById('screen-onboarding').classList.add('hidden');
+          document.getElementById('screen-app').classList.remove('hidden');
+          document.getElementById('tab-bar').classList.remove('hidden');
+          render();
+        }
+      }
+
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        });
+      }
+
+      // Haptic helper (Android + gentle fallback)
+      function haptic(ms) {
+        try { if (navigator.vibrate) navigator.vibrate(ms || 12); } catch (err) {}
+      }
+
+      // Splash screen auto-dismiss
+      const splash = document.getElementById('splash');
+      setTimeout(() => { if (splash) splash.classList.add('hide'); }, 1200);
+
+      // Quit & Reopen button
+      document.getElementById('btn-quit').addEventListener('click', () => {
+        haptic(15);
+        openModal(
+          'Quitter MONO ?',
+          'Tes données sont sauvegardées automatiquement sur cet appareil.',
+          [
+            { label: 'Rester', sec: true, onClick: null },
+            {
+              label: 'Quitter',
+              onClick: () => {
+                try { window.close(); } catch (err) {}
+                document.getElementById('exit-screen').classList.remove('hidden');
+              }
+            }
+          ]
+        );
+      });
+
+      document.getElementById('btn-reopen').addEventListener('click', () => {
+        haptic(10);
+        document.getElementById('exit-screen').classList.add('hidden');
+        if (splash) {
+          splash.classList.remove('hide');
+          setTimeout(() => splash.classList.add('hide'), 900);
+        }
+      });
+
+      // iOS Safari install banner
+      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
+      if (isIOS && !isStandalone) {
+        const tip = document.getElementById('ios-tip');
+        if (tip) tip.classList.remove('hidden');
+      }
+      const tipClose = document.getElementById('ios-tip-close');
+      if (tipClose) tipClose.addEventListener('click', () => document.getElementById('ios-tip').classList.add('hidden'));
+
+      // Save named savings goal
+      document.getElementById('btn-save-goal').addEventListener('click', () => {
+        if (!state) return;
+        const gName = document.getElementById('g-name').value.trim() || 'Objectif d’épargne';
+        const gAmt = Math.max(0, Number(document.getElementById('g-amount').value) || 0);
+        state.goal = { name: gName, target: gAmt };
+        saveState();
+        haptic(18);
+        renderExtra();
+        toast('Objectif mis à jour');
+      });
+
+      function renderExtra() {
+        if (!state) return;
+        const fin = computeFinance();
+        const now = new Date();
+        const lastDay = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+        const daysLeft = Math.max(1, lastDay - now.getDate() + 1);
+        const dailySafe = Math.max(0, fin.left - fin.target) / daysLeft;
+        const dailyEl = document.getElementById('daily-allowance');
+        const daysEl = document.getElementById('daily-days');
+        if (dailyEl) dailyEl.textContent = fmt(dailySafe);
+        if (daysEl) daysEl.textContent = daysLeft + (daysLeft > 1 ? ' j restants' : ' j restant');
+
+        // Goal rendering
+        const g = state.goal || { name: 'Objectif d’épargne', target: 0 };
+        document.getElementById('goal-display-title').textContent = g.name;
+        document.getElementById('g-name').value = g.name === 'Objectif d’épargne' ? '' : g.name;
+        document.getElementById('g-amount').value = g.target > 0 ? g.target : '';
+        const pct = g.target > 0 ? Math.min(100, Math.max(0, (fin.currentFunds / g.target) * 100)) : 0;
+        document.getElementById('goal-display-pct').textContent = Math.round(pct) + ' %';
+        document.getElementById('goal-bar').style.width = pct + '%';
+        document.getElementById('goal-current-txt').textContent = fmt(fin.currentFunds);
+        document.getElementById('goal-target-txt').textContent = g.target > 0 ? ('Cible : ' + fmt(g.target)) : 'Cible : non définie';
+      }
+
+      // Patch render to also run renderExtra
+      const _origRender = render;
+      render = function () {
+        _origRender();
+        renderExtra();
+      };
+
+      // Tactile haptic on nav tabs
+      document.querySelectorAll('.tab-btn').forEach((b) => b.addEventListener('click', () => haptic(8)));
+
+      boot();
+    })();
+  </script>
+</body>
+</html>
